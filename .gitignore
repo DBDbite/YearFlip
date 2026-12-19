@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+bin/
+obj/
+输出/
+*.mp4

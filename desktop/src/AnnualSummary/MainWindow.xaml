@@ -1,0 +1,377 @@
+<Window x:Class="AnnualSummary.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="年度总结视频生成器" Width="1220" Height="800" MinWidth="1020" MinHeight="660"
+        WindowStyle="None" Background="#0C0F1E"
+        ResizeMode="CanResizeWithGrip" AllowDrop="True"
+        FontFamily="Microsoft YaHei UI"
+        Drop="Window_Drop" DragOver="Window_DragOver">
+    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#10142A" Offset="0"/>
+                <GradientStop Color="#0C0F1E" Offset="0.6"/>
+                <GradientStop Color="#14102A" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="64"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="86"/>
+            </Grid.RowDefinitions>
+
+            <!-- 标题栏 -->
+            <Grid Grid.Row="0" MouseLeftButtonDown="TitleBar_Drag" Background="Transparent">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0,0,0">
+                    <Image Source="icon.png" Width="40" Height="40"/>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="年度总结视频生成器" FontSize="19" FontWeight="Bold"
+                                   Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Text="拖照片进来 · 自动卡点 · 封面自己设计" FontSize="12"
+                                   Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                            VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Button x:Name="BtnMin" Content="—" Width="42" Height="36"
+                            Style="{StaticResource GhostButton}" Click="BtnMin_Click"/>
+                    <Button x:Name="BtnClose" Content="✕" Width="42" Height="36" Margin="8,0,0,0"
+                            Style="{StaticResource GhostButton}" Click="BtnClose_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- 主体 -->
+            <Grid Grid.Row="1" Margin="18,2,18,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="430"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左：照片 -->
+                <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
+                            <TextBlock Text="照片" Style="{StaticResource CardTitle}" Margin="0"/>
+                            <TextBlock x:Name="PhotoCount" Text="还没有照片" HorizontalAlignment="Right"
+                                       Foreground="{StaticResource MutedBrush}" FontSize="12"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid Grid.Row="1" Margin="0,12,0,12">
+                            <Border x:Name="DropZone" CornerRadius="14" BorderThickness="1.5"
+                                    Background="#10142A" Cursor="Hand"
+                                    MouseLeftButtonUp="DropZone_Click">
+                                <Border.BorderBrush>
+                                    <SolidColorBrush Color="#333B66"/>
+                                </Border.BorderBrush>
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="把照片拖到这里" FontSize="17" FontWeight="Bold"
+                                               Foreground="{StaticResource TextBrush}"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="或点这里选择 · 支持多选和整个文件夹" FontSize="12"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                    <TextBlock Text="照片只在你的电脑上处理，不上传" FontSize="12"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <ScrollViewer x:Name="ThumbScroll" VerticalScrollBarVisibility="Auto"
+                                          Visibility="Collapsed">
+                                <WrapPanel x:Name="ThumbPanel"/>
+                            </ScrollViewer>
+                        </Grid>
+                        <WrapPanel Grid.Row="2">
+                            <Button Content="＋ 添加照片" Style="{StaticResource GhostButton}"
+                                    Padding="16,9" Click="AddPhotos_Click"/>
+                            <Button Content="清空" Style="{StaticResource GhostButton}"
+                                    Padding="16,9" Margin="10,0,0,0" Click="ClearPhotos_Click"/>
+                            <Button x:Name="BtnSmartSort" Content="✨ 智能排序" Style="{StaticResource GhostButton}"
+                                    Padding="16,9" Margin="10,0,0,0" Click="SmartSort_Click"/>
+                        </WrapPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 右：设置 -->
+                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                    <StackPanel x:Name="SettingsPanel">
+                        <!-- 封面设计 -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="开头编辑" Style="{StaticResource CardTitle}"/>
+                                    <TextBlock Text="翻页卡样式" Style="{StaticResource Label}"/>
+                                    <WrapPanel>
+                                        <ToggleButton x:Name="CardDark" Content="深色" Style="{StaticResource Chip}" IsChecked="True" Click="IntroCard_Click"/>
+                                        <ToggleButton x:Name="CardGold" Content="金边" Style="{StaticResource Chip}" Click="IntroCard_Click"/>
+                                        <ToggleButton x:Name="CardRed" Content="红色" Style="{StaticResource Chip}" Click="IntroCard_Click"/>
+                                        <ToggleButton x:Name="CardGlass" Content="玻璃" Style="{StaticResource Chip}" Click="IntroCard_Click"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="粒子效果（可多选）" Style="{StaticResource Label}"/>
+                                    <WrapPanel>
+                                        <ToggleButton x:Name="PartFire" Content="烟花" Style="{StaticResource Chip}" IsChecked="True" Click="IntroParticles_Click"/>
+                                        <ToggleButton x:Name="PartStars" Content="星空" Style="{StaticResource Chip}" IsChecked="True" Click="IntroParticles_Click"/>
+                                        <ToggleButton x:Name="PartSnow" Content="雪花飘落" Style="{StaticResource Chip}" Click="IntroParticles_Click"/>
+                                        <ToggleButton x:Name="PartPetals" Content="花瓣飘落" Style="{StaticResource Chip}" Click="IntroParticles_Click"/>
+                                        <ToggleButton x:Name="PartGold" Content="金粉闪烁" Style="{StaticResource Chip}" Click="IntroParticles_Click"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="背景" Style="{StaticResource Label}"/>
+                                    <WrapPanel>
+                                        <ToggleButton x:Name="BgNavy" Content="深蓝星空" Style="{StaticResource Chip}" IsChecked="True" Click="IntroBg_Click"/>
+                                        <ToggleButton x:Name="BgBlack" Content="纯黑" Style="{StaticResource Chip}" Click="IntroBg_Click"/>
+                                        <ToggleButton x:Name="BgPurple" Content="紫霞渐变" Style="{StaticResource Chip}" Click="IntroBg_Click"/>
+                                        <ToggleButton x:Name="BgWarm" Content="暖金渐变" Style="{StaticResource Chip}" Click="IntroBg_Click"/>
+                                        <ToggleButton x:Name="BgTeal" Content="青绿渐变" Style="{StaticResource Chip}" Click="IntroBg_Click"/>
+                                        <ToggleButton x:Name="BgAurora" Content="极光" Style="{StaticResource Chip}" Click="IntroBg_Click"/>
+                                        <ToggleButton x:Name="BgPhoto" Content="照片背景" Style="{StaticResource Chip}" Click="IntroBg_Click"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="翻页卡入场" Style="{StaticResource Label}"/>
+                                    <WrapPanel>
+                                        <ToggleButton x:Name="AnimDrop" Content="掉落" Style="{StaticResource Chip}" IsChecked="True" Click="IntroCardAnim_Click"/>
+                                        <ToggleButton x:Name="AnimRise" Content="升起" Style="{StaticResource Chip}" Click="IntroCardAnim_Click"/>
+                                        <ToggleButton x:Name="AnimFade" Content="淡入" Style="{StaticResource Chip}" Click="IntroCardAnim_Click"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="标题动画" Style="{StaticResource Label}"/>
+                                    <WrapPanel>
+                                        <ToggleButton x:Name="TitleStamp" Content="盖章" Style="{StaticResource Chip}" IsChecked="True" Click="IntroTitleAnim_Click"/>
+                                        <ToggleButton x:Name="TitleFade" Content="淡入" Style="{StaticResource Chip}" Click="IntroTitleAnim_Click"/>
+                                        <ToggleButton x:Name="TitleRise" Content="升起" Style="{StaticResource Chip}" Click="IntroTitleAnim_Click"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="年份变换" Style="{StaticResource Label}"/>
+                                    <WrapPanel>
+                                        <ToggleButton x:Name="YearFlip" Content="翻页" Style="{StaticResource Chip}" IsChecked="True" Click="IntroYearAnim_Click"/>
+                                        <ToggleButton x:Name="YearRoll" Content="老虎机滚动" Style="{StaticResource Chip}" Click="IntroYearAnim_Click"/>
+                                        <ToggleButton x:Name="YearFade" Content="淡化" Style="{StaticResource Chip}" Click="IntroYearAnim_Click"/>
+                                        <ToggleButton x:Name="YearZoom" Content="放大爆发" Style="{StaticResource Chip}" Click="IntroYearAnim_Click"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="自定义元素（贴纸/照片素材）" Style="{StaticResource Label}"/>
+                                    <WrapPanel>
+                                        <Button x:Name="BtnElement" Content="＋ 加入元素图片" Style="{StaticResource GhostButton}" Padding="14,8" Click="Element_Click"/>
+                                        <Button x:Name="BtnElementClear" Content="清除元素" Style="{StaticResource GhostButton}" Padding="14,8" Margin="8,0,0,0" Click="ElementClear_Click"/>
+                                    </WrapPanel>
+                                    <TextBlock x:Name="ElementInfo" Text="可加透明底贴纸、logo、照片等素材，带上下浮动" FontSize="12"
+                                               Foreground="{StaticResource MutedBrush}" Margin="0,6,0,0"/>
+                                    <TextBlock Text="元素位置" Style="{StaticResource Label}"/>
+                                    <WrapPanel>
+                                        <ToggleButton x:Name="ElBR" Content="右下" Style="{StaticResource Chip}" IsChecked="True" Click="ElementPos_Click"/>
+                                        <ToggleButton x:Name="ElBL" Content="左下" Style="{StaticResource Chip}" Click="ElementPos_Click"/>
+                                        <ToggleButton x:Name="ElTR" Content="右上" Style="{StaticResource Chip}" Click="ElementPos_Click"/>
+                                        <ToggleButton x:Name="ElTL" Content="左上" Style="{StaticResource Chip}" Click="ElementPos_Click"/>
+                                        <ToggleButton x:Name="ElCenter" Content="顶部居中" Style="{StaticResource Chip}" Click="ElementPos_Click"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="元素大小" Style="{StaticResource Label}"/>
+                                    <WrapPanel>
+                                        <ToggleButton x:Name="ElSmall" Content="小" Style="{StaticResource Chip}" Click="ElementSize_Click"/>
+                                        <ToggleButton x:Name="ElMid" Content="中" Style="{StaticResource Chip}" IsChecked="True" Click="ElementSize_Click"/>
+                                        <ToggleButton x:Name="ElBig" Content="大" Style="{StaticResource Chip}" Click="ElementSize_Click"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="点缀色（HELLO 与封面）" Style="{StaticResource Label}"/>
+                                    <WrapPanel x:Name="AccentPanel"/>
+                                    <TextBlock Text="副标题" Style="{StaticResource Label}"/>
+                                    <TextBox x:Name="CoverSubtitle" Style="{StaticResource DarkTextBox}"
+                                             Text="这一年，值得被记住"/>
+                                    <TextBlock Text="封面固定用开头翻页牌画面" FontSize="12"
+                                               Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,14,0,0">
+                                    <Border CornerRadius="12" BorderBrush="{StaticResource LineBrush}"
+                                            BorderThickness="1" Background="#10142A" Height="340">
+                                        <Grid>
+                                            <Image x:Name="CoverPreview" Stretch="Uniform"
+                                                   RenderTransformOrigin="0.5,0.5">
+                                                <Image.RenderTransform>
+                                                    <ScaleTransform x:Name="CoverScale" ScaleX="1" ScaleY="1"/>
+                                                </Image.RenderTransform>
+                                            </Image>
+                                            <TextBlock x:Name="CoverHint" Text="加照片后点「刷新预览」"
+                                                       Foreground="{StaticResource MutedBrush}" FontSize="12"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       TextWrapping="Wrap" Margin="16" TextAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                    <Button x:Name="BtnCoverPreview" Content="刷新开头预览"
+                                            Style="{StaticResource GhostButton}" Padding="0,10"
+                                            Margin="0,10,0,0" Click="CoverPreview_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 影片设置 -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="影片设置" Style="{StaticResource CardTitle}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="标题" Style="{StaticResource Label}"/>
+                                        <TextBox x:Name="TitleBox" Style="{StaticResource DarkTextBox}" Text="年度总结"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="年份" Style="{StaticResource Label}"/>
+                                        <TextBox x:Name="YearBox" Style="{StaticResource DarkTextBox}" Text="2026"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="画幅" Style="{StaticResource Label}" Margin="0,14,0,6"/>
+                                <WrapPanel>
+                                    <ToggleButton x:Name="AspectVertical" Content="竖屏 9:16（抖音）" Style="{StaticResource Chip}" Click="Aspect_Click"/>
+                                    <ToggleButton x:Name="AspectHorizontal" Content="横屏 16:9" Style="{StaticResource Chip}" IsChecked="True" Click="Aspect_Click"/>
+                                </WrapPanel>
+                                <TextBlock Text="节奏：每张照片几拍（自动对齐鼓点）" Style="{StaticResource Label}" Margin="0,14,0,6"/>
+                                <WrapPanel>
+                                    <ToggleButton x:Name="Beats1" Content="1 拍一张" Style="{StaticResource Chip}" Click="Beats_Click"/>
+                                    <ToggleButton x:Name="Beats2" Content="2 拍一张" Style="{StaticResource Chip}" IsChecked="True" Click="Beats_Click"/>
+                                    <ToggleButton x:Name="Beats3" Content="3 拍一张" Style="{StaticResource Chip}" Click="Beats_Click"/>
+                                    <ToggleButton x:Name="Beats4" Content="4 拍一张" Style="{StaticResource Chip}" Click="Beats_Click"/>
+                                </WrapPanel>
+                                <TextBlock Text="视频时长（选了时长就按时长均分，切点仍吸附鼓点）" Style="{StaticResource Label}" Margin="0,8,0,6"/>
+                                <WrapPanel>
+                                    <ToggleButton x:Name="DurAuto" Content="自动" Style="{StaticResource Chip}" IsChecked="True" Click="Duration_Click"/>
+                                    <ToggleButton x:Name="Dur15" Content="15 秒" Style="{StaticResource Chip}" Click="Duration_Click"/>
+                                    <ToggleButton x:Name="Dur30" Content="30 秒" Style="{StaticResource Chip}" Click="Duration_Click"/>
+                                    <ToggleButton x:Name="Dur45" Content="45 秒" Style="{StaticResource Chip}" Click="Duration_Click"/>
+                                    <ToggleButton x:Name="Dur60" Content="60 秒" Style="{StaticResource Chip}" Click="Duration_Click"/>
+                                </WrapPanel>
+                                <TextBlock Text="照片切换动效" Style="{StaticResource Label}" Margin="0,8,0,6"/>
+                                <WrapPanel>
+                                    <ToggleButton x:Name="MotionFade" Content="平滑过渡" Style="{StaticResource Chip}" IsChecked="True" Click="Motion_Click"/>
+                                    <ToggleButton x:Name="MotionZoom" Content="推拉缩放" Style="{StaticResource Chip}" Click="Motion_Click"/>
+                                    <ToggleButton x:Name="MotionCut" Content="直接切换" Style="{StaticResource Chip}" Click="Motion_Click"/>
+                                </WrapPanel>
+                                <WrapPanel Margin="0,8,0,0">
+                                    <ToggleButton x:Name="CropWatermark" Content="自动裁剪照片水印" Style="{StaticResource Chip}" Click="CropWatermark_Click"/>
+                                </WrapPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="170"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="或自定义时长（秒）" Style="{StaticResource Label}"/>
+                                        <TextBox x:Name="DurationBox" Style="{StaticResource DarkTextBox}"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="填了自定义就以它为准；照片太少时长太长时每张会停留久一点。"
+                                               Foreground="{StaticResource MutedBrush}" FontSize="12"
+                                               TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="14,0,0,8"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 音乐与卡点 -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="音乐与自动卡点" Style="{StaticResource CardTitle}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="选择我的音乐" Style="{StaticResource GhostButton}"
+                                            Padding="16,9" Click="PickMusic_Click"/>
+                                    <Button x:Name="BtnClearMusic" Content="用内置 BGM" Style="{StaticResource GhostButton}"
+                                            Padding="16,9" Margin="10,0,0,0" Click="ClearMusic_Click"/>
+                                </StackPanel>
+                                <TextBlock x:Name="MusicName" Text="当前：内置原创 BGM（切图与节拍严格对齐）"
+                                           Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,10,0,0"/>
+                                <Border x:Name="WaveBorder" Margin="0,12,0,0" CornerRadius="12"
+                                        Background="#12172E" BorderBrush="{StaticResource LineBrush}"
+                                        BorderThickness="1" Height="84" Visibility="Collapsed"
+                                        ClipToBounds="True" Cursor="Hand">
+                                    <Canvas x:Name="WaveCanvas" Background="Transparent"
+                                            MouseLeftButtonDown="Wave_MouseDown"
+                                            MouseMove="Wave_MouseMove"
+                                            MouseLeftButtonUp="Wave_MouseUp"
+                                            SizeChanged="Wave_SizeChanged"/>
+                                </Border>
+                                <StackPanel x:Name="WaveTools" Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Button x:Name="BtnPreview" Content="▶ 试听" Style="{StaticResource GhostButton}"
+                                            Padding="16,8" Click="Preview_Click"/>
+                                    <TextBlock Text="开始时间" Foreground="{StaticResource MutedBrush}"
+                                               FontSize="12" VerticalAlignment="Center" Margin="16,0,8,0"/>
+                                    <TextBox x:Name="MusicStartBox" Style="{StaticResource DarkTextBox}"
+                                             Text="0" Width="86" TextChanged="MusicStart_TextChanged"/>
+                                    <TextBlock Text="秒" Foreground="{StaticResource MutedBrush}"
+                                               FontSize="12" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                    <TextBlock x:Name="WaveInfo" Foreground="{StaticResource MutedBrush}"
+                                               FontSize="12" VerticalAlignment="Center" Margin="14,0,0,0"
+                                               Text="拖动音轨上的金线或手动输入"/>
+                                </StackPanel>
+                                <TextBlock Text="卡点方式" Style="{StaticResource Label}" Margin="0,14,0,6"/>
+                                <WrapPanel>
+                                    <ToggleButton x:Name="BeatAuto" Content="自动" Style="{StaticResource Chip}" IsChecked="True" Click="BeatMode_Click"/>
+                                    <ToggleButton x:Name="BeatDrum" Content="纯音乐 · 鼓点" Style="{StaticResource Chip}" Click="BeatMode_Click"/>
+                                    <ToggleButton x:Name="BeatVocal" Content="有人声 · 歌词起句" Style="{StaticResource Chip}" Click="BeatMode_Click"/>
+                                    <ToggleButton x:Name="BeatUniform" Content="均匀切换" Style="{StaticResource Chip}" Click="BeatMode_Click"/>
+                                </WrapPanel>
+                                <TextBlock Text="纯音乐自动听鼓点切图；有人声时在下面贴歌词，按每句开口切图。"
+                                           Foreground="{StaticResource MutedBrush}" FontSize="12"
+                                           TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 文字内容 -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="文字内容" Style="{StaticResource CardTitle}"/>
+                                <TextBlock Text="每张照片的配文（一行一张，空行表示这张不配字）" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="CaptionsBox" Style="{StaticResource DarkTextBox}"
+                                         Height="86" AcceptsReturn="True" TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto"/>
+                                <TextBlock Text="歌词（人声卡点用，一行一句；不用可留空）" Style="{StaticResource Label}" Margin="0,14,0,6"/>
+                                <TextBox x:Name="LyricsBox" Style="{StaticResource DarkTextBox}"
+                                         Height="86" AcceptsReturn="True" TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto"/>
+                                <TextBlock Text="谢幕文字（一行一句，结尾滚动）" Style="{StaticResource Label}" Margin="0,14,0,6"/>
+                                <TextBox x:Name="CreditsBox" Style="{StaticResource DarkTextBox}"
+                                         Height="110" AcceptsReturn="True" TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- 底部：进度 + 生成 -->
+            <Grid Grid.Row="2" Margin="18,4,18,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,18,0">
+                    <TextBlock x:Name="StatusText" Text="拖照片进来，点右边「生成视频」就行"
+                               Foreground="{StaticResource MutedBrush}" FontSize="13"/>
+                    <Border CornerRadius="6" Background="#10142A" Height="12" Margin="0,10,0,0"
+                            BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                        <Border x:Name="ProgressFill" CornerRadius="6" HorizontalAlignment="Left" Width="0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#C9932B" Offset="0"/>
+                                    <GradientStop Color="#F6D27E" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnOpenOut" Content="打开输出文件夹" Style="{StaticResource GhostButton}"
+                            Padding="18,14" Click="OpenOut_Click"/>
+                    <Button x:Name="BtnGenerate" Content="生成视频" Style="{StaticResource GoldButton}"
+                            Padding="42,14" Margin="12,0,0,0" Click="Generate_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- 提示气泡 -->
+            <Border x:Name="Toast" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Top"
+                    Margin="0,14,0,0" CornerRadius="20" Padding="22,11" Opacity="0"
+                    Background="#232A4D" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1"
+                    IsHitTestVisible="False">
+                <TextBlock x:Name="ToastText" Foreground="{StaticResource TextBrush}" FontSize="14"/>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
