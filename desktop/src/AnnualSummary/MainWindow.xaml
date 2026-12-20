@@ -6,7 +6,7 @@
         ResizeMode="CanResizeWithGrip" AllowDrop="True"
         FontFamily="Microsoft YaHei UI"
         Drop="Window_Drop" DragOver="Window_DragOver">
-    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+    <Border>
         <Border.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                 <GradientStop Color="#10142A" Offset="0"/>
