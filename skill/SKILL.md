@@ -33,14 +33,9 @@ description: 生成卡点年度总结视频：用户给照片（和可选的音�
      不套固定 BPM。
    - 有人声且有歌词：加 `--lyrics 歌词.txt`（每行一句），按人声起句切图。
    - `uniform-fallback` 表示拍点太少已回落均匀节奏，必须如实告诉用户。
-3. **设计开头**（封面固定翻页牌，和用户确认样式，或按其偏好选）：
-   `--intro-card dark|gold|red|glass`（翻页卡样式）、
-   `--intro-particles fireworks,stars,snow,petals,gold`（粒子多选，逗号组合，空=无）、
-   `--intro-bg navy|black|purple|warm|teal|aurora|photo`（背景，photo 需 `--intro-bg-photo 照片`）、
-   `--intro-card-anim drop|rise|fade`、`--intro-title-anim stamp|fade|rise`、
-   `--intro-year-anim flip|roll|fade|zoom`（年份过渡）、
-   `--intro-element 贴纸.png --intro-element-pos bottom-right|bottom-left|top-right|top-left|top-center --intro-element-size small|medium|large`（用户自加元素）、
-   `--accent gold|red|blue|green|pink|white`、`--cover-subtitle 副标题`、
+3. **设计封面**（和用户确认样式，或按其偏好选）：
+   `--cover-style poster|collage|flip`、`--accent gold|red|blue|green|pink|white`、
+   `--cover-index N`（用第几张照片，0 起）、`--cover-subtitle 文案`、
    `--cover-out 封面.jpg`（同时导出封面图）。
 4. **渲染**：
    ```bash

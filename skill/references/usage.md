@@ -15,21 +15,12 @@
 - **目标时长**：`--target-duration 秒` 时切点按目标均分后吸附鼓点。
 - **回落**：可用切点不足时回落均匀节奏，报告 `mode=uniform-fallback` 并附说明。
 
-## 开头编辑（封面固定翻页牌）
+## 封面设计
 
-- 翻页卡样式：`--intro-card dark|gold|red|glass`
-- 粒子多选：`--intro-particles fireworks,stars,snow,petals,gold`（逗号组合，空=无）
-- 背景：`--intro-bg navy|black|purple|warm|teal|aurora|photo`
-  （photo 需 `--intro-bg-photo 照片`，模糊压暗作背景）
-- 卡片入场：`--intro-card-anim drop|rise|fade`
-- 标题动画：`--intro-title-anim stamp|fade|rise`
-- 年份过渡：`--intro-year-anim flip|roll|fade|zoom`
-- 自加元素：`--intro-element 贴纸.png` + `--intro-element-pos` 位置
-  （bottom-right/bottom-left/top-right/top-left/top-center）
-  + `--intro-element-size small|medium|large`
-- 点缀色：`--accent gold|red|blue|green|pink|white`；
-  副标题：`--cover-subtitle 文案`（开头与封面统一，只显示一行）；
-  `--cover-out 封面.jpg` 导出封面图。
+- `poster`：封面图全幅 + 暗渐变 + GOOD BYE 年份 / 大标题 / 副标题 / HELLO 下一年。
+- `collage`：前 12 张照片拼贴 + 底部标题带。
+- `flip`：星空翻页牌定格。
+- 点缀色：gold/red/blue/green/pink/white。`--cover-out` 导出 JPG。
 
 ## 内容设计
 
