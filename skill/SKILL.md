@@ -1,14 +1,14 @@
 ---
-name: annual-summary-video
+name: yearflip
 description: 生成卡点年度总结视频：用户给照片（和可选的音乐/歌词/配文/谢幕文字），自动设计封面、开场翻页牌、照片按鼓点或人声起句切图、谢幕滚动，导出 MP4。适用于「年度总结视频」「拖照片出片」「照片卡点视频」「年终回顾视频」等请求。纯音乐按鼓点卡点，有人声+歌词时按人声起句卡点。
 ---
 
-# 年度总结视频生成器（Agent Skill）
+# YearFlip 年度总结视频生成器（Agent Skill）
 
 把一堆照片做成卡点年度总结 MP4：封面（可设计）→ 开场星空翻页牌
 （GOOD BYE 年份 → HELLO 下一年，烟花 + 标题盖章）→ 照片快闪
 （切图落在音乐鼓点/人声起句上）→ 谢幕文字滚动。
-默认竖屏 1080×1920（发抖音），可切横屏 1920×1080。照片只在本地处理。
+默认横屏 1920×1080，可切竖屏 1080×1920（发抖音）。照片只在本地处理。
 
 ## 前置检查
 
@@ -21,10 +21,10 @@ description: 生成卡点年度总结视频：用户给照片（和可选的音�
 ## 工作流程
 
 1. **收集输入**：照片文件或文件夹（顺序即播放顺序，建议 12–40 张）；
-   可选：用户音乐、歌词文本、每张配文、谢幕文字、年份、标题。
-   用户没给音乐时用内置原创 BGM（切图与鼓点严格对齐，可放心发布；
-   不要把任何版权歌曲打包进交付物）。
-2. **先分析卡点（有用户音乐时）**，把结果报给用户确认：
+   必需：用户自己导入的歌曲（没有内置 BGM 选项；用户没给音乐时先向他要，
+   不要自行配版权歌曲，也不要打包任何版权歌曲进交付物）。
+   可选：歌词文本、每张配文、谢幕文字、年份、标题。
+2. **先分析卡点**，把结果报给用户确认：
    ```bash
    python3 scripts/generate.py 照片文件夹 --music 歌.mp3 --analyze-only
    ```
@@ -33,15 +33,20 @@ description: 生成卡点年度总结视频：用户给照片（和可选的音�
      不套固定 BPM。
    - 有人声且有歌词：加 `--lyrics 歌词.txt`（每行一句），按人声起句切图。
    - `uniform-fallback` 表示拍点太少已回落均匀节奏，必须如实告诉用户。
-3. **设计封面**（和用户确认样式，或按其偏好选）：
-   `--cover-style poster|collage|flip`、`--accent gold|red|blue|green|pink|white`、
-   `--cover-index N`（用第几张照片，0 起）、`--cover-subtitle 文案`、
-   `--cover-hold 1.2`（片头先展示封面）、`--cover-out 封面.jpg`（同时导出封面图）。
+3. **设计开头**（封面固定翻页牌，和用户确认样式，或按其偏好选）：
+   `--intro-card dark|gold|red|glass`（翻页卡样式）、
+   `--intro-particles fireworks,stars,snow,petals,gold`（粒子多选，逗号组合，空=无）、
+   `--intro-bg navy|black|purple|warm|teal|aurora|photo`（背景，photo 需 `--intro-bg-photo 照片`）、
+   `--intro-card-anim drop|rise|fade`、`--intro-title-anim stamp|fade|rise`、
+   `--intro-year-anim flip|roll|fade|zoom`（年份过渡）、
+   `--intro-element 贴纸.png --intro-element-pos bottom-right|bottom-left|top-right|top-left|top-center --intro-element-size small|medium|large`（用户自加元素）、
+   `--accent gold|red|blue|green|pink|white`、`--cover-subtitle 副标题`、
+   `--cover-out 封面.jpg`（同时导出封面图）。
 4. **渲染**：
    ```bash
    python3 scripts/generate.py 照片文件夹 -o 年度总结.mp4 \
      --music 歌.mp3 --captions 配文.txt --credits 谢幕.txt \
-     --cover-style poster --cover-hold 1.2 --cover-out 封面.jpg \
+     --cover-out 封面.jpg \
      --alignment-cache alignment.json
    ```
    1080p 渲染约 1–4 分钟。`--alignment-cache` 缓存对齐结果，
@@ -54,7 +59,13 @@ description: 生成卡点年度总结视频：用户给照片（和可选的音�
 
 | 参数 | 说明 |
 |---|---|
-| `--aspect vertical\|horizontal` | 竖屏（默认）/ 横屏 |
+| `--aspect horizontal\|vertical` | 横屏（默认）/ 竖屏 |
+| `--beats-per-photo 2` | 几拍一张照片（1/2/3/4，默认 2），切点自动对齐鼓点 |
+| `--target-duration 30` | 目标视频时长（秒），切点吸附鼓点 |
+| `--photo-motion fade\|zoom\|cut` | 照片切换：平滑过渡（默认）/推拉缩放/直接切换 |
+| `--intro-hold-beats 6` | 开头翻页牌多停留几拍（期间粒子动画继续） |
+| `--smart-sort` | 按图片类型+色调智能排序（输出 JSON） |
+| `--crop-watermark` | 自动裁剪照片边角水印（默认关，手动开） |
 | `--per-photo 0.76` | 无音乐/均匀模式每张秒数 |
 | `--beat-mode auto\|beat\|vocal\|uniform` | 卡点方式，默认 auto |
 | `--music-start 12.5` | 音乐从第几秒开始用 |
@@ -72,7 +83,8 @@ description: 生成卡点年度总结视频：用户给照片（和可选的音�
 
 ## 注意
 
-- 用户自己的音乐注意版权提醒；内置 BGM 为原创合成，可商用发布。
+- 音乐由用户自己导入，注意版权提醒；没有内置 BGM。
+- 照片完整显示不裁剪（空余同图模糊填充）；谢幕与照片分隔（横屏右侧面板/竖屏底部面板），滚动速度跟随视频时长；结尾 3.2 秒 HELLO 下一年 + 音乐淡出。
 - 照片顺序 = 输入顺序；文件夹模式按文件名排序，建议先重命名为 01、02…。
 - 切点间隔被限制在 0.35–2.2 秒，照片太多而音乐太短时后段会按末拍间隔外推，
   报告里能看到全部切点，必要时建议用户加照片或换长一点的音乐片段。

@@ -651,13 +651,6 @@ public partial class MainWindow : Window
         _ = LoadWaveformAsync(path);
     }
 
-    private void ClearMusic_Click(object sender, RoutedEventArgs e)
-    {
-        _music = null;
-        StopPreview();
-        WaveBorder.Visibility = Visibility.Collapsed;
-        MusicName.Text = "当前：内置原创 BGM（切图与节拍严格对齐）";
-    }
 
     // ---------- 音轨波形 / 开始位置 / 试听 ----------
     private double MusicStart =>
@@ -903,6 +896,7 @@ public partial class MainWindow : Window
             return;
         }
         if (_photos.Count == 0) { ShowToast("先把照片拖进来"); return; }
+        if (_music == null) { ShowToast("先导入你的歌曲"); return; }
 
         Directory.CreateDirectory(OutDir);
         string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");

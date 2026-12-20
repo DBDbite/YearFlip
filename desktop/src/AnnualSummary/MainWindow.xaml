@@ -273,10 +273,8 @@
                                 <StackPanel Orientation="Horizontal">
                                     <Button Content="选择我的音乐" Style="{StaticResource GhostButton}"
                                             Padding="16,9" Click="PickMusic_Click"/>
-                                    <Button x:Name="BtnClearMusic" Content="用内置 BGM" Style="{StaticResource GhostButton}"
-                                            Padding="16,9" Margin="10,0,0,0" Click="ClearMusic_Click"/>
                                 </StackPanel>
-                                <TextBlock x:Name="MusicName" Text="当前：内置原创 BGM（切图与节拍严格对齐）"
+                                <TextBlock x:Name="MusicName" Text="未选择音乐，请导入你的歌曲（生成时自动卡点）"
                                            Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,10,0,0"/>
                                 <Border x:Name="WaveBorder" Margin="0,12,0,0" CornerRadius="12"
                                         Background="#12172E" BorderBrush="{StaticResource LineBrush}"
