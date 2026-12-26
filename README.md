@@ -4,7 +4,7 @@
 
 ## 下载
 
-当前版本 **v1.2.0**（Windows 版 .NET Framework 4.8，系统自带运行时双击即跑）。源码在本仓库，Windows 版在 `desktop/`，Linux 版在 `linux/`。
+当前版本 **v1.2.1**（Windows 版 .NET Framework 4.8，系统自带运行时双击即跑）。源码在本仓库，Windows 版在 `desktop/`，Linux 版在 `linux/`。
 
 ## 三个版本
 

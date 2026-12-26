@@ -10,7 +10,7 @@
     <AssemblyName>年度总结视频生成器</AssemblyName>
     <RootNamespace>AnnualSummary</RootNamespace>
     <ApplicationIcon>icon.ico</ApplicationIcon>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="icon.png" />
