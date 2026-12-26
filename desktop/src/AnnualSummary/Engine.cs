@@ -67,7 +67,7 @@ public static class Engine
         using var p = Process.Start(StartInfo(baseDir, args))!;
         using var reg = cancel.Register(() =>
         {
-            try { if (!p.HasExited) p.Kill(entireProcessTree: true); } catch { }
+            try { if (!p.HasExited) p.Kill(); } catch { }
         });
         var errTask = Task.Run(async () =>
         {
@@ -93,7 +93,7 @@ public static class Engine
         }
         if (buf.Length > 0) onLine(buf.ToString());
         await errTask;
-        await p.WaitForExitAsync();
+        await Task.Run(() => p.WaitForExit());
         return p.ExitCode;
     }
 

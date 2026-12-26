@@ -677,7 +677,7 @@ public partial class MainWindow : Window
             using var proc = Process.Start(psi)!;
             using var ms = new MemoryStream();
             await proc.StandardOutput.BaseStream.CopyToAsync(ms);
-            await proc.WaitForExitAsync();
+            await Task.Run(() => proc.WaitForExit());
             byte[] pcm = ms.ToArray();
             int samples = pcm.Length / 2;
             _musicDur = samples / 8000.0;
@@ -753,7 +753,7 @@ public partial class MainWindow : Window
     private void WaveSeek(MouseEventArgs e)
     {
         if (_musicDur <= 0 || WaveCanvas.ActualWidth < 10) return;
-        double ratio = Math.Clamp(e.GetPosition(WaveCanvas).X / WaveCanvas.ActualWidth, 0, 1);
+        double ratio = M.Clamp(e.GetPosition(WaveCanvas).X / WaveCanvas.ActualWidth, 0, 1);
         double start = ratio * _musicDur;
         MusicStartBox.Text = start.ToString("0.0");
         WaveInfo.Text = $"总时长 {_musicDur:0.0} 秒 · 从 {start:0.0} 秒开始";
